@@ -1,23 +1,22 @@
-# ChatGPT Workshop Evidence: Inventory Ticket
+# ChatGPT Workshop Evidence
 
-## Ticket
+This note summarizes the three ticket areas represented by the repository's Node test files. The `CURRENT BEHAVIOUR:` cases are characterization tests: they record what the code does at this checkpoint, including behavior that appears incorrect.
 
-“Cannot sell the last sellable unit in stock, and cancelling an order never restores stock.”
+## Ticket 1: Inventory checkout and order cancellation
 
-This workshop checkpoint records the behavior before applying a fix. The tests intentionally characterize the current implementation, including behavior that appears incorrect.
+**Reported:** “Cannot sell the last sellable unit in stock, and cancelling an order never restores stock.”
 
-## Characterization findings
+Evidence: `test/inventory.test.js` pins that `inventory.check` rejects quantity equal to sellable stock (including one unit), rejects quantities above sellable stock, accepts zero quantity, and subtracts reserved units when calculating sellable stock. Its in-memory pending-order case records stock/reserved as `5/0` before reserve, `3/0` after reserving two, and `3/0` after cancellation. The line items match the fields created in `routes/orders.js`.
 
-`test/inventory.test.js` records these behaviors:
+## Ticket 2: Invoice and checkout totals
 
-- `inventory.check` rejects a quantity equal to available sellable stock, including a single unit.
-- It rejects a quantity greater than sellable stock, but accepts quantity zero.
-- With stock 4 and reserved 3, the remaining sellable quantity is 1, and a request for that unit is rejected.
-- Reserving 2 units from stock 5 changes stock to 3 and reserved remains 0. Cancelling the pending order leaves stock at 3 and reserved at 0.
+Evidence: `test/invoice.test.js` records invoice figures for orders #1001, #1002, #1004, and #1008, covering item GST slabs, SAVE10 discount-before-tax, the ₹150 discount cap, and an 18% slab. It also checks invoice totals, GST rows, and line tax against checkout pricing for every scenario.
 
-The cancellation test constructs line items with the same fields used by `routes/orders.js`: `id`, `sku`, `name`, `hsn`, `price`, and `qty`.
+## Ticket 3: Order dates and settlement handling
 
-## Test evidence
+Evidence: `test/orders-ledger.test.js` records the current lexicographic sorting and date-filter behavior for DD/MM/YYYY order dates; date normalization rearranges hyphenated fields without validating calendar dates. It also records numeric settlement behavior, string concatenation for string amounts, and rejection of zero/negative amounts while non-numeric text is accepted.
+
+## Test run
 
 Command: `node --test`
 
@@ -31,6 +30,4 @@ Command: `node --test`
 ℹ todo 0
 ```
 
-## Checkpoint
-
-This evidence documents the characterization-test checkpoint. The inventory fix has not been applied in this checkpoint.
+These tests document the behavior at the workshop checkpoint; they do not claim that the characterized behavior is correct or that the tickets have been fixed.
